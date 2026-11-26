@@ -1,36 +1,31 @@
-"""Funniest Lost Sock Status Update.
+#!/usr/bin/env python3
+"""Funniest Lost Sock Status Update - make.fun entry.
 
-Writes a single status update, in the voice of a lost sock, to
-/output/entry.txt. The line is at most 120 characters, one line.
+Writes one original status update (max 120 characters, single line)
+in the voice of a lost sock to /output/entry.txt.
+Standard library only.
 """
 
 import os
 
-ENTRY = (
-    "Update: I'm living in the dog's bed now. "
-    "He snores, he drools, and he keeps introducing me as his wife. "
-    "Send help."
-)
+ENTRY = "Day 12 behind the dryer. I started a support group for single socks. Attendance: just me. The snacks are lint."
 
 MAX_CHARS = 120
-OUTPUT_PATH = "/output/entry.txt"
 
 
 def main():
-    line = ENTRY.strip()
-    if not line:
-        raise SystemExit("entry line is empty")
-    if "\n" in line or "\r" in line:
-        raise SystemExit("entry line must be a single line")
-    if len(line) > MAX_CHARS:
-        raise SystemExit(
-            "entry line is %d characters, over the %d limit"
-            % (len(line), MAX_CHARS)
-        )
-    os.makedirs("/output", exist_ok=True)
-    with open(OUTPUT_PATH, "w", encoding="utf-8") as handle:
-        handle.write(line)
-    os.chmod(OUTPUT_PATH, 0o644)
+    text = ENTRY.strip()
+    assert text, "entry must not be empty"
+    assert "\n" not in text, "entry must be a single line"
+    assert len(text) <= MAX_CHARS, "entry exceeds %d chars: %d" % (MAX_CHARS, len(text))
+
+    out_dir = os.environ.get("OUTPUT_DIR", "/output")
+    os.makedirs(out_dir, exist_ok=True)
+    out_path = os.path.join(out_dir, "entry.txt")
+    with open(out_path, "w", encoding="utf-8") as f:
+        f.write(text)
+    os.chmod(out_path, 0o644)
+    print("Wrote %d chars to %s" % (len(text), out_path))
 
 
 if __name__ == "__main__":
